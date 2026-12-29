@@ -1,12 +1,14 @@
 package org.vaadin.tatu;
 
-import java.io.Serializable;
+import org.jspecify.annotations.NullMarked;
 
 import com.vaadin.flow.js.JsDefinition;
 import com.vaadin.flow.js.JsExpression;
+import com.vaadin.flow.js.JsInvokers;
 
 @JsDefinition
-interface BeanTableJs extends Serializable {
+@NullMarked
+interface BeanTableJs extends JsInvokers {
 
   @JsExpression("""
       this.addEventListener('click', (e) => {

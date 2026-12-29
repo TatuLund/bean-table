@@ -1,5 +1,8 @@
 package org.vaadin.tatu;
 
+import org.jspecify.annotations.NullMarked;
+
+@NullMarked
 public enum BeanTableVariant {
     NO_BORDER("no-border"),
     NO_ROW_BORDERS("no-row-borders"),

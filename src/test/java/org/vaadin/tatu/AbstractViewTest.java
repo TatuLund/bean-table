@@ -126,7 +126,7 @@ public abstract class AbstractViewTest extends BrowserTestBase
 
     private void disableDevTools() {
         try {
-            $("vaadin-dev-tools").first().setProperty("hidden", true);
+            $("vaadin-dev-tools").get(0).setProperty("hidden", true);
         } catch (NotFoundException e) {
             // Dev tools are not present in every environment.
         }
@@ -134,7 +134,7 @@ public abstract class AbstractViewTest extends BrowserTestBase
 
     private void disableCopilot() {
         try {
-            $("copilot-main").first().setProperty("hidden", true);
+            $("copilot-main").get(0).setProperty("hidden", true);
         } catch (NotFoundException e) {
             // Copilot is not present in every environment.
         }

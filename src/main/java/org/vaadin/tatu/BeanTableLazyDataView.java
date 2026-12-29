@@ -2,6 +2,9 @@ package org.vaadin.tatu;
 
 import java.util.Optional;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.data.provider.AbstractDataView;
 import com.vaadin.flow.data.provider.BackEndDataProvider;
@@ -11,6 +14,7 @@ import com.vaadin.flow.data.provider.LazyDataView;
 import com.vaadin.flow.data.provider.Query;
 import com.vaadin.flow.function.SerializableSupplier;
 
+@NullMarked
 public class BeanTableLazyDataView<T> extends AbstractDataView<T>
         implements LazyDataView<T> {
 
@@ -51,8 +55,15 @@ public class BeanTableLazyDataView<T> extends AbstractDataView<T>
         itemCountEstimate = -1;
     }
 
+    /**
+     * Gets an item at the requested lazy index.
+     *
+     * @param index
+     *            the item index
+     * @return the item, or {@code null} if the backend returns no item
+     */
     @Override
-    public T getItem(int index) {
+    public @Nullable T getItem(int index) {
         this.getItemIndex(null);
         return table.fetchItem(index);
     }
@@ -90,7 +101,7 @@ public class BeanTableLazyDataView<T> extends AbstractDataView<T>
      * @return the item index provider. May be null.
      */
     @SuppressWarnings("unchecked")
-    protected ItemIndexProvider<T, ?> getItemIndexProvider() {
+    protected @Nullable ItemIndexProvider<T, ?> getItemIndexProvider() {
         return (ItemIndexProvider<T, ?>) ComponentUtil.getData(table,
                 ItemIndexProvider.class);
     }

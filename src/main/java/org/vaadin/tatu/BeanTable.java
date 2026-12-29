@@ -13,6 +13,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
 import org.slf4j.LoggerFactory;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.Component;
@@ -89,6 +91,7 @@ import tools.jackson.databind.JsonNode;
 @SuppressWarnings("serial")
 @StyleSheet("bean-table.css")
 @Tag("table")
+@NullMarked
 public class BeanTable<T> extends HtmlComponent
         implements HasListDataView<T, BeanTableListDataView<T>>,
         HasDataView<T, Void, BeanTableDataView<T>>,
@@ -102,7 +105,9 @@ public class BeanTable<T> extends HtmlComponent
             DataProvider.ofItems());
     private int lastNotifiedDataSize = -1;
     private volatile int lastFetchedDataSize = -1;
+    @Nullable
     private SerializableConsumer<UI> sizeRequest;
+    @Nullable
     private Registration dataProviderListenerRegistration;
     private List<Column<T>> columns = new ArrayList<>();
     private boolean htmlAllowed;
@@ -114,7 +119,9 @@ public class BeanTable<T> extends HtmlComponent
 
     final ArrayList<QuerySortOrder> backEndSorting = new ArrayList<>();
     private int dataProviderSize = -1;
+    @Nullable
     private StringProvider<T> classNameProvider;
+    @Nullable
     private BeanTableLazyDataView<T> lazyDataView;
     private Random rand = new Random();
     private BeanTableI18n i18n;
@@ -173,14 +180,22 @@ public class BeanTable<T> extends HtmlComponent
      *            Bean type
      */
     public class Column<R> implements Serializable {
+        @Nullable
         String header;
+        @Nullable
         ValueProvider<T, ?> valueProvider;
+        @Nullable
         ComponentProvider<T> componentProvider;
+        @Nullable
         private StringProvider<T> classNameProvider;
+        @Nullable
         private StringProvider<T> tooltipProvider;
+        @Nullable
         private Component headerComponent;
         private String key;
+        @Nullable
         private ColumnAlignment columnAlignment;
+        @Nullable
         private String width;
         private boolean rowHeader;
         private boolean visible = true;
@@ -194,7 +209,8 @@ public class BeanTable<T> extends HtmlComponent
          * @param valueProvider
          *            The valuprovider
          */
-        public Column(String header, ValueProvider<T, ?> valueProvider) {
+        public Column(@Nullable String header,
+                ValueProvider<T, ?> valueProvider) {
             this.header = header;
             this.valueProvider = valueProvider;
         }
@@ -209,10 +225,10 @@ public class BeanTable<T> extends HtmlComponent
          * Set column header as String
          * 
          * @param header
-         *            String for header
+         *            String for header, or {@code null} to use no string header
          * @return Column for chaining
          */
-        public Column<R> setHeader(String header) {
+        public Column<R> setHeader(@Nullable String header) {
             this.header = header;
             updateHeader();
             return this;
@@ -222,16 +238,23 @@ public class BeanTable<T> extends HtmlComponent
          * Set column header as a Component
          * 
          * @param header
-         *            Component used for header
+         *            Component used for header, or {@code null} to use no
+         *            component header
          * @return Column for chaining
          */
-        public Column<R> setHeader(Component header) {
+        public Column<R> setHeader(@Nullable Component header) {
             this.headerComponent = header;
             updateHeader();
             return this;
         }
 
-        public Component getHeader() {
+        /**
+         * Gets the configured column header component.
+         *
+         * @return the component header, or {@code null} if no header component
+         *         or string header is configured
+         */
+        public @Nullable Component getHeader() {
             if (headerComponent != null) {
                 return headerComponent;
             }
@@ -249,15 +272,21 @@ public class BeanTable<T> extends HtmlComponent
          * 
          * @param tooltipProvider
          *            StringProvider Lambda callback bean instance for the
-         *            Column.
+         *            Column, or {@code null} to remove the tooltip provider
          * @return Column for chaining
          */
-        public Column<R> setTooltipProvider(StringProvider<T> tooltipProvider) {
+        public Column<R> setTooltipProvider(
+                @Nullable StringProvider<T> tooltipProvider) {
             this.tooltipProvider = tooltipProvider;
             return this;
         }
 
-        public StringProvider<T> getTooltipProvider() {
+        /**
+         * Gets the tooltip provider.
+         *
+         * @return the provider, or {@code null} if none is configured
+         */
+        public @Nullable StringProvider<T> getTooltipProvider() {
             return tooltipProvider;
         }
 
@@ -265,21 +294,31 @@ public class BeanTable<T> extends HtmlComponent
          * Set component provider function for the column,
          * 
          * @param componentProvider
-         *            ComponnetProvider Lambda callback bean instance for the
-         *            Column.
+         *            ComponentProvider Lambda callback bean instance for the
+         *            Column, or {@code null} to remove the provider
          * @return Column for chaining
          */
         public Column<R> setComponentProvider(
-                ComponentProvider<T> componentProvider) {
+                @Nullable ComponentProvider<T> componentProvider) {
             this.componentProvider = componentProvider;
             return this;
         }
 
-        public ComponentProvider<T> getComponentProvider() {
+        /**
+         * Gets the component provider.
+         *
+         * @return the provider, or {@code null} if this is a value column
+         */
+        public @Nullable ComponentProvider<T> getComponentProvider() {
             return componentProvider;
         }
 
-        public ValueProvider<T, ?> getValueProvider() {
+        /**
+         * Gets the value provider.
+         *
+         * @return the provider, or {@code null} if this is a component column
+         */
+        public @Nullable ValueProvider<T, ?> getValueProvider() {
             return valueProvider;
         }
 
@@ -287,16 +326,22 @@ public class BeanTable<T> extends HtmlComponent
          * Set class name provider for a table column, i.e. cells in the column.
          * 
          * @param classNameProvider
-         *            StringProvider Lambda callback bean instance to String.
+         *            StringProvider Lambda callback bean instance to String, or
+         *            {@code null} to remove the provider
          * @return Column for chaining
          */
         public Column<R> setClassNameProvider(
-                StringProvider<T> classNameProvider) {
+                @Nullable StringProvider<T> classNameProvider) {
             this.classNameProvider = classNameProvider;
             return this;
         }
 
-        public StringProvider<T> getClassNameProvider() {
+        /**
+         * Gets the class name provider.
+         *
+         * @return the provider, or {@code null} if none is configured
+         */
+        public @Nullable StringProvider<T> getClassNameProvider() {
             return classNameProvider;
         }
 
@@ -307,12 +352,17 @@ public class BeanTable<T> extends HtmlComponent
          *            ColumnAlignment, null to unset.
          * @return Column for chaining
          */
-        public Column<R> setAlignment(ColumnAlignment alignment) {
+        public Column<R> setAlignment(@Nullable ColumnAlignment alignment) {
             columnAlignment = alignment;
             return this;
         }
 
-        public ColumnAlignment getAlignment() {
+        /**
+         * Gets the configured cell alignment.
+         *
+         * @return the alignment, or {@code null} if no override is configured
+         */
+        public @Nullable ColumnAlignment getAlignment() {
             return columnAlignment;
         }
 
@@ -323,13 +373,18 @@ public class BeanTable<T> extends HtmlComponent
          *            CSS compatible width string, null to unset.
          * @return Column for chaining
          */
-        public Column<R> setWidth(String width) {
+        public Column<R> setWidth(@Nullable String width) {
             this.width = width;
             updateHeader();
             return this;
         }
 
-        public String getWidth() {
+        /**
+         * Gets the configured CSS width.
+         *
+         * @return the width, or {@code null} if no width is configured
+         */
+        public @Nullable String getWidth() {
             return width;
         }
 
@@ -355,7 +410,7 @@ public class BeanTable<T> extends HtmlComponent
          * 
          * @return The key, can be null
          */
-        public String getKey() {
+        public @Nullable String getKey() {
             return key;
         }
 
@@ -535,22 +590,24 @@ public class BeanTable<T> extends HtmlComponent
                 if (!column.isVisible()) {
                     cell.getStyle().set("display", "none");
                 }
-                if (column.getAlignment() != null) {
+                var alignment = column.getAlignment();
+                if (alignment != null) {
                     cell.getStyle().set("text-align",
-                            column.getAlignment().toString().toLowerCase());
+                            alignment.toString().toLowerCase());
                 } else {
                     cell.getStyle().remove("text-align");
                 }
                 Component component = null;
                 Object value = null;
-                if (column.getComponentProvider() != null) {
-                    component = column.getComponentProvider().apply((T) item);
+                var componentProvider = column.getComponentProvider();
+                if (componentProvider != null) {
+                    component = componentProvider.apply((T) item);
                 } else {
                     value = column.getValueProvider().apply((T) item);
                 }
-                if (column.getClassNameProvider() != null) {
-                    String className = column.getClassNameProvider()
-                            .apply((T) item);
+                var classNameProvider = column.getClassNameProvider();
+                if (classNameProvider != null) {
+                    String className = classNameProvider.apply((T) item);
                     if (className != null && !className.isEmpty()) {
                         cell.getClassList().add(className);
                     }
@@ -743,7 +800,7 @@ public class BeanTable<T> extends HtmlComponent
 
     // Converts "propertyName" to "Property Name"
     // used for automatic header generation
-    private String formatName(String propertyName) {
+    private String formatName(@Nullable String propertyName) {
         if (propertyName == null || propertyName.isEmpty())
             return "";
         String name = propertyName.replaceAll(
@@ -791,13 +848,13 @@ public class BeanTable<T> extends HtmlComponent
      * this column.
      * 
      * @param header
-     *            The header as a string, can be null
+     *            The header as a string, can be {@code null}
      * @param valueProvider
      *            The value provider
      * 
      * @return A column
      */
-    public Column<T> addColumn(String header,
+    public Column<T> addColumn(@Nullable String header,
             ValueProvider<T, ?> valueProvider) {
         Objects.requireNonNull(valueProvider,
                 "A valueProvider must not be null");
@@ -818,7 +875,7 @@ public class BeanTable<T> extends HtmlComponent
      * 
      * @return A column
      */
-    public Column<T> addComponentColumn(String header,
+    public Column<T> addComponentColumn(@Nullable String header,
             ComponentProvider<T> componentProvider) {
         Objects.requireNonNull(componentProvider,
                 "A componentProvider must not be null");
@@ -976,8 +1033,17 @@ public class BeanTable<T> extends HtmlComponent
         }
     }
 
+    /**
+     * Sets the data provider.
+     *
+     * @param dataProvider
+     *            the provider to use; must not be {@code null}
+     * @throws NullPointerException
+     *             if {@code dataProvider} is {@code null}
+     */
     @Deprecated
     public void setDataProvider(DataProvider<T, ?> dataProvider) {
+        Objects.requireNonNull(dataProvider, "Data provider can't be null");
         this.dataProvider.set(dataProvider);
         DataViewUtils.removeComponentFilterAndSortComparator(this);
         if (getDataProvider() instanceof BackEndDataProvider) {
@@ -1150,7 +1216,7 @@ public class BeanTable<T> extends HtmlComponent
     }
 
     @SuppressWarnings({ "unchecked", "java:S3740" })
-    protected T fetchItem(int index) {
+    protected @Nullable T fetchItem(int index) {
         Query query = new Query(index, 1, backEndSorting, inMemorySorting,
                 filter);
         Optional<T> result = getDataProvider().fetch(query).findFirst();
@@ -1223,13 +1289,20 @@ public class BeanTable<T> extends HtmlComponent
      * Set class name provider for a table row.
      * 
      * @param classNameProvider
-     *            StringProvider Lambda callback bean instance to String.
+     *            StringProvider Lambda callback bean instance to String, or
+     *            {@code null} to remove the provider
      */
-    public void setClassNameProvider(StringProvider<T> classNameProvider) {
+    public void setClassNameProvider(
+            @Nullable StringProvider<T> classNameProvider) {
         this.classNameProvider = classNameProvider;
     }
 
-    public StringProvider<T> getClassNameProvider() {
+    /**
+     * Gets the class name provider for table rows.
+     *
+     * @return the provider, or {@code null} if none is configured
+     */
+    public @Nullable StringProvider<T> getClassNameProvider() {
         return classNameProvider;
     }
 
@@ -1345,9 +1418,9 @@ public class BeanTable<T> extends HtmlComponent
      * Set the caption associated with the Table
      * 
      * @param caption
-     *            A string value. Null will remove caption.
+     *            A string value, or {@code null} to remove the caption
      */
-    public void setCaption(String caption) {
+    public void setCaption(@Nullable String caption) {
         captionElement.setText(caption);
     }
 
@@ -1392,10 +1465,10 @@ public class BeanTable<T> extends HtmlComponent
      * for this component.
      *
      * @param i18n
-     *            the internationalized properties, null to disable all
-     *            tooltips.
+     *            the internationalized properties, or {@code null} to disable
+     *            all tooltips
      */
-    public void setI18n(BeanTableI18n i18n) {
+    public void setI18n(@Nullable BeanTableI18n i18n) {
         this.i18n = i18n;
     }
 
@@ -1405,7 +1478,7 @@ public class BeanTable<T> extends HtmlComponent
      * @return the i18n object. It will be <code>null</code>, If the i18n
      *         properties weren't set.
      */
-    public BeanTableI18n getI18n() {
+    public @Nullable BeanTableI18n getI18n() {
         return i18n;
     }
 
@@ -1456,9 +1529,10 @@ public class BeanTable<T> extends HtmlComponent
      * focus. When BODY_AND_HEADER is used also header cells get focus.
      * 
      * @param focusBehavior
-     *            FocusBehavior
+     *            FocusBehavior, or {@code null} to use
+     *            {@link FocusBehavior#NONE}
      */
-    public void setFocusBehavior(FocusBehavior focusBehavior) {
+    public void setFocusBehavior(@Nullable FocusBehavior focusBehavior) {
         this.focusBehavior = focusBehavior == null ? FocusBehavior.NONE
                 : focusBehavior;
     }
@@ -1651,77 +1725,173 @@ public class BeanTable<T> extends HtmlComponent
      */
     @SuppressWarnings("serial")
     public static class BeanTableI18n implements Serializable {
+        @Nullable
         private String lastPage;
+        @Nullable
         private String previousPage;
+        @Nullable
         private String nextPage;
+        @Nullable
         private String firstPage;
+        @Nullable
         private String menuButton;
+        @Nullable
         private String errorText;
+        @Nullable
         private String noDataText;
+        @Nullable
         private SerializableBiFunction<Integer, Integer, String> pageProvider;
 
-        public String getLastPage() {
+        /**
+         * Gets the last-page tooltip text.
+         *
+         * @return the text, or {@code null} if unset
+         */
+        public @Nullable String getLastPage() {
             return lastPage;
         }
 
-        public void setLastPage(String lastPage) {
+        /**
+         * Sets the last-page tooltip text.
+         *
+         * @param lastPage
+         *            the text, or {@code null} to use no tooltip
+         */
+        public void setLastPage(@Nullable String lastPage) {
             this.lastPage = lastPage;
         }
 
-        public String getPreviousPage() {
+        /**
+         * Gets the previous-page tooltip text.
+         *
+         * @return the text, or {@code null} if unset
+         */
+        public @Nullable String getPreviousPage() {
             return previousPage;
         }
 
-        public void setPreviousPage(String previousPage) {
+        /**
+         * Sets the previous-page tooltip text.
+         *
+         * @param previousPage
+         *            the text, or {@code null} to use no tooltip
+         */
+        public void setPreviousPage(@Nullable String previousPage) {
             this.previousPage = previousPage;
         }
 
-        public String getNextPage() {
+        /**
+         * Gets the next-page tooltip text.
+         *
+         * @return the text, or {@code null} if unset
+         */
+        public @Nullable String getNextPage() {
             return nextPage;
         }
 
-        public void setNextPage(String nextPage) {
+        /**
+         * Sets the next-page tooltip text.
+         *
+         * @param nextPage
+         *            the text, or {@code null} to use no tooltip
+         */
+        public void setNextPage(@Nullable String nextPage) {
             this.nextPage = nextPage;
         }
 
-        public String getFirstPage() {
+        /**
+         * Gets the first-page tooltip text.
+         *
+         * @return the text, or {@code null} if unset
+         */
+        public @Nullable String getFirstPage() {
             return firstPage;
         }
 
-        public void setFirstPage(String firstPage) {
+        /**
+         * Sets the first-page tooltip text.
+         *
+         * @param firstPage
+         *            the text, or {@code null} to use no tooltip
+         */
+        public void setFirstPage(@Nullable String firstPage) {
             this.firstPage = firstPage;
         }
 
-        public SerializableBiFunction<Integer, Integer, String> getPageProvider() {
+        /**
+         * Gets the page label provider.
+         *
+         * @return the provider, or {@code null} if unset
+         */
+        public @Nullable SerializableBiFunction<Integer, Integer, String> getPageProvider() {
             return this.pageProvider;
         }
 
-        public String getMenuButton() {
+        /**
+         * Gets the column-menu tooltip text.
+         *
+         * @return the text, or {@code null} if unset
+         */
+        public @Nullable String getMenuButton() {
             return menuButton;
         }
 
-        public void setMenuButton(String menuButton) {
+        /**
+         * Sets the column-menu tooltip text.
+         *
+         * @param menuButton
+         *            the text, or {@code null} to use no tooltip
+         */
+        public void setMenuButton(@Nullable String menuButton) {
             this.menuButton = menuButton;
         }
 
-        public String getErrorText() {
+        /**
+         * Gets the data-fetch error text.
+         *
+         * @return the text, or {@code null} if unset
+         */
+        public @Nullable String getErrorText() {
             return errorText;
         }
 
-        public void setErrorText(String errorText) {
+        /**
+         * Sets the data-fetch error text.
+         *
+         * @param errorText
+         *            the text, or {@code null} to use the component default
+         */
+        public void setErrorText(@Nullable String errorText) {
             this.errorText = errorText;
         }
 
-        public String getNoDataText() {
+        /**
+         * Gets the no-data text.
+         *
+         * @return the text, or {@code null} if unset
+         */
+        public @Nullable String getNoDataText() {
             return noDataText;
         }
 
-        public void setNoDataText(String noDataText) {
+        /**
+         * Sets the no-data text.
+         *
+         * @param noDataText
+         *            the text, or {@code null} to use the component default
+         */
+        public void setNoDataText(@Nullable String noDataText) {
             this.noDataText = noDataText;
         }
 
+        /**
+         * Sets the page-label provider.
+         *
+         * @param provider
+         *            the provider, or {@code null} to use no custom labels
+         */
         public void setPageProvider(
-                SerializableBiFunction<Integer, Integer, String> provider) {
+                @Nullable SerializableBiFunction<Integer, Integer, String> provider) {
             this.pageProvider = provider;
         }
 

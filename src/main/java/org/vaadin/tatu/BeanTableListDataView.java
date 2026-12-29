@@ -1,5 +1,7 @@
 package org.vaadin.tatu;
 
+import org.jspecify.annotations.NullMarked;
+
 import com.vaadin.flow.data.provider.AbstractListDataView;
 import com.vaadin.flow.data.provider.DataProvider;
 import com.vaadin.flow.data.provider.IdentifierProvider;
@@ -9,6 +11,7 @@ import com.vaadin.flow.function.SerializableConsumer;
 import com.vaadin.flow.function.SerializablePredicate;
 import com.vaadin.flow.function.SerializableSupplier;
 
+@NullMarked
 public class BeanTableListDataView<T> extends AbstractListDataView<T> {
 
     private SerializableConsumer<IdentifierProvider<T>> identifierChangedCallback;

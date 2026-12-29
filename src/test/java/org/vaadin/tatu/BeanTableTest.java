@@ -44,6 +44,7 @@ import com.vaadin.flow.server.VaadinSession;
  * things that can't be covered by unit tests, and those are verified by
  * BeanTableIT.java
  */
+@SuppressWarnings("null")
 public class BeanTableTest {
 
     private int count;
@@ -94,7 +95,8 @@ public class BeanTableTest {
         Assertions.assertEquals("table", table.getElement().getTag());
 
         Assertions.assertEquals("Items", table.captionElement.getText());
-        Assertions.assertEquals(table.getElement().getAttribute("aria-labelledby"),
+        Assertions.assertEquals(
+                table.getElement().getAttribute("aria-labelledby"),
                 table.captionElement.getAttribute("id"));
 
         // Assert header composition
@@ -123,7 +125,8 @@ public class BeanTableTest {
                 table.getElement().getAttribute("aria-rowcount"));
 
         Assertions.assertEquals(10, table.bodyElement.getChildCount());
-        Assertions.assertEquals("rowgroup", table.bodyElement.getAttribute("role"));
+        Assertions.assertEquals("rowgroup",
+                table.bodyElement.getAttribute("role"));
 
         assertBodyStrucure(table, null);
 
@@ -132,8 +135,8 @@ public class BeanTableTest {
         fakeClientCommunication();
 
         // Assert that the change is reflected to DOM
-        Assertions.assertEquals("none", table.headerElement.getChild(0).getChild(2)
-                .getStyle().get("display"));
+        Assertions.assertEquals("none", table.headerElement.getChild(0)
+                .getChild(2).getStyle().get("display"));
         assertBodyStrucure(table, "none");
         Assertions.assertFalse(table.menu.getItems().get(1).isChecked());
         Assertions.assertFalse(col.isVisible());
@@ -143,8 +146,8 @@ public class BeanTableTest {
         fakeClientCommunication();
 
         // Assert that the change is reflected to DOM
-        Assertions.assertEquals(null, table.headerElement.getChild(0).getChild(2)
-                .getStyle().get("display"));
+        Assertions.assertEquals(null, table.headerElement.getChild(0)
+                .getChild(2).getStyle().get("display"));
         assertBodyStrucure(table, null);
         Assertions.assertTrue(col.isVisible());
 
@@ -168,7 +171,8 @@ public class BeanTableTest {
                     row.getAttribute("aria-rowindex"));
             Assertions.assertEquals(3, row.getChildCount());
             Assertions.assertEquals("td", row.getChild(0).getTag());
-            Assertions.assertEquals("" + (index + 1), row.getChild(0).getText());
+            Assertions.assertEquals("" + (index + 1),
+                    row.getChild(0).getText());
             Assertions.assertEquals("th", row.getChild(1).getTag());
             Assertions.assertEquals("rowheader",
                     row.getChild(1).getAttribute("role"));
@@ -176,7 +180,8 @@ public class BeanTableTest {
             Assertions.assertEquals(null,
                     row.getChild(1).getStyle().get("display"));
             Assertions.assertEquals("td", row.getChild(2).getTag());
-            Assertions.assertEquals("cell", row.getChild(2).getAttribute("role"));
+            Assertions.assertEquals("cell",
+                    row.getChild(2).getAttribute("role"));
             Assertions.assertEquals("data" + index, row.getChild(2).getText());
             Assertions.assertEquals(display,
                     row.getChild(2).getStyle().get("display"));
@@ -213,9 +218,11 @@ public class BeanTableTest {
                     row.getAttribute("aria-rowindex"));
             Assertions.assertEquals(2, row.getChildCount());
             Assertions.assertEquals("td", row.getChild(0).getTag());
-            Assertions.assertEquals("" + (index + 1), row.getChild(0).getText());
+            Assertions.assertEquals("" + (index + 1),
+                    row.getChild(0).getText());
             Assertions.assertEquals("td", row.getChild(1).getTag());
-            Assertions.assertEquals("cell", row.getChild(1).getAttribute("role"));
+            Assertions.assertEquals("cell",
+                    row.getChild(1).getAttribute("role"));
             Element div = row.getChild(1).getChild(0);
             Assertions.assertEquals("div", div.getTag());
             Assertions.assertEquals(2, div.getChildCount());
@@ -249,10 +256,13 @@ public class BeanTableTest {
                     row.getAttribute("aria-rowindex"));
             Assertions.assertEquals(3, row.getChildCount());
             Assertions.assertEquals("td", row.getChild(0).getTag());
-            Assertions.assertEquals("" + (index + 1), row.getChild(0).getText());
+            Assertions.assertEquals("" + (index + 1),
+                    row.getChild(0).getText());
             Assertions.assertEquals("td", row.getChild(1).getTag());
-            Assertions.assertEquals("cell", row.getChild(1).getAttribute("role"));
-            Assertions.assertEquals("span", row.getChild(1).getChild(0).getTag());
+            Assertions.assertEquals("cell",
+                    row.getChild(1).getAttribute("role"));
+            Assertions.assertEquals("span",
+                    row.getChild(1).getChild(0).getTag());
             String id = row.getChild(1).getChild(0).getAttribute("id");
             String html = row.getChild(1).getChild(0).getOuterHTML();
             Assertions.assertTrue(html.startsWith("<span"));
@@ -263,7 +273,8 @@ public class BeanTableTest {
             Assertions.assertTrue(html.contains("</vaadin-tooltip>"));
             Assertions.assertTrue(html.endsWith("</span>"));
             Assertions.assertEquals("td", row.getChild(2).getTag());
-            Assertions.assertEquals("cell", row.getChild(2).getAttribute("role"));
+            Assertions.assertEquals("cell",
+                    row.getChild(2).getAttribute("role"));
             Assertions.assertEquals("<span><b>data" + index + "</b></span>",
                     row.getChild(2).getChild(0).getOuterHTML());
         });
@@ -374,7 +385,8 @@ public class BeanTableTest {
         Assertions.assertEquals(5, fetches.get());
 
         // Can get all items, fetched by one query
-        Assertions.assertEquals(109, table.getLazyDataView().getItems().count());
+        Assertions.assertEquals(109,
+                table.getLazyDataView().getItems().count());
         Assertions.assertEquals(6, fetches.get());
     }
 
@@ -473,8 +485,7 @@ public class BeanTableTest {
         Assertions.assertEquals("Page 3 of 6", div.getChild(2).getText());
 
         // Test that first item is correct and starting row offset for
-        // A11y is
-        // correct
+        // A11y is correct
         Assertions.assertEquals("41",
                 table.bodyElement.getChild(0).getAttribute("aria-rowindex"));
         Assertions.assertEquals("41",
@@ -515,14 +526,12 @@ public class BeanTableTest {
                 table.bodyElement.getChild(2).getChild(4).getText());
 
         // Assert that we get the same item as rendered 3rd also from
-        // the data
-        // view
+        // the data view
         Person item = dataView.getItem(2);
         Assertions.assertEquals("Bentley", item.getFirstName());
 
         // Lazy data view itself does not support filtering by Query,
-        // but we are
-        // testing that item index provider can be used nevertheless.
+        // but we are testing that item index provider can be used nevertheless.
         BeanTableLazyDataView<Person> lazyView = table.getLazyDataView();
         lazyView.setItemIndexProvider((i, query) -> personService
                 .fetch(0, Integer.MAX_VALUE, Optional.of(filter)).indexOf(i));
@@ -629,10 +638,8 @@ public class BeanTableTest {
         });
 
         // Toggle selection is an internal method to change selection
-        // status of
-        // a row. This method is called by both programmatic selection
-        // and click
-        // event hooked to row.
+        // status of a row. This method is called by both programmatic selection
+        // and click event hooked to row.
         table.rows.get(0).toggleSelection();
 
         Assertions.assertEquals(1, count);
@@ -668,11 +675,11 @@ public class BeanTableTest {
         Assertions.assertEquals(3, rows.getChildCount());
         Assertions.assertEquals("One", rows.getChild(0).getChild(1).getText());
         Assertions.assertEquals("Two", rows.getChild(1).getChild(1).getText());
-        Assertions.assertEquals("Three", rows.getChild(2).getChild(1).getText());
+        Assertions.assertEquals("Three",
+                rows.getChild(2).getChild(1).getText());
 
         // Change property value from "One" to "Zero" and assert that
-        // the change
-        // is reflected to DOM after calling refresh item
+        // the change is reflected to DOM after calling refresh item
         TestItem item = table.getGenericDataView().getItem(0);
         item.setData("Zero");
         table.getGenericDataView().refreshItem(item);
@@ -682,8 +689,7 @@ public class BeanTableTest {
         fakeClientCommunication();
 
         // Data provider listener is un-registered on detach, this
-        // refresh item
-        // is not applied
+        // refresh item is not applied
         item = table.getGenericDataView().getItem(0);
         item.setData("NonZero");
         table.getGenericDataView().refreshItem(item);
@@ -741,8 +747,8 @@ public class BeanTableTest {
         Assertions.assertEquals("Header", header.getText());
         Assertions.assertEquals("Header",
                 table.headerElement.getChild(0).getChild(1).getText());
-        Assertions.assertEquals("100px", table.headerElement.getChild(0).getChild(1)
-                .getStyle().get("width"));
+        Assertions.assertEquals("100px", table.headerElement.getChild(0)
+                .getChild(1).getStyle().get("width"));
 
         // Assert that classname generator has been applied on the
         // column
@@ -756,9 +762,12 @@ public class BeanTableTest {
                 rows.getChild(2).getChild(1).getClassList().contains("Three"));
 
         // Assert that classname generator has been applied on the row
-        Assertions.assertTrue(rows.getChild(0).getClassList().contains("class"));
-        Assertions.assertTrue(rows.getChild(1).getClassList().contains("class"));
-        Assertions.assertTrue(rows.getChild(2).getClassList().contains("class"));
+        Assertions
+                .assertTrue(rows.getChild(0).getClassList().contains("class"));
+        Assertions
+                .assertTrue(rows.getChild(1).getClassList().contains("class"));
+        Assertions
+                .assertTrue(rows.getChild(2).getClassList().contains("class"));
 
         // Assert that column alignment has been set correctly
         Assertions.assertEquals("right",
@@ -769,16 +778,15 @@ public class BeanTableTest {
                 rows.getChild(2).getChild(1).getStyle().get("text-align"));
 
         // Change the column header to be component and change the class
-        // name
-        // provider
+        // name provider
         col.setClassNameProvider(item -> "class").setHeader(new Span("Header"));
 
         // Assert that change is reflected to DOM
         Span newHeader = (Span) col.getHeader();
         Assertions.assertEquals("Header", newHeader.getText());
 
-        Assertions.assertEquals("span", table.headerElement.getChild(0).getChild(1)
-                .getChild(0).getTag());
+        Assertions.assertEquals("span", table.headerElement.getChild(0)
+                .getChild(1).getChild(0).getTag());
         Assertions.assertEquals("Header", table.headerElement.getChild(0)
                 .getChild(1).getChild(0).getText());
 
@@ -821,7 +829,8 @@ public class BeanTableTest {
         Assertions.assertEquals("Three", dataView.getItem(1));
         Assertions.assertEquals("Ten", dataView.getItem(2));
 
-        Assertions.assertEquals(3, table.getGenericDataView().getItems().count());
+        Assertions.assertEquals(3,
+                table.getGenericDataView().getItems().count());
         Assertions.assertEquals("Two", table.getGenericDataView().getItem(0));
         Assertions.assertEquals("Three", table.getGenericDataView().getItem(1));
         Assertions.assertEquals("Ten", table.getGenericDataView().getItem(2));
@@ -859,8 +868,7 @@ public class BeanTableTest {
         assertSelectedThemeNotSet(table, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9);
 
         // Select four items and assert that event was fired once,
-        // assert
-        // selection
+        // assert selection
         table.select(items.get(3), items.get(5), items.get(7), items.get(9));
         Assertions.assertEquals(1, count);
         Assertions.assertEquals(
@@ -910,15 +918,15 @@ public class BeanTableTest {
         Element alertCell = table.bodyElement.getChild(0).getChild(0);
         Assertions.assertEquals("No data", alertCell.getText());
         Assertions.assertEquals("alert", alertCell.getAttribute("role"));
-        Assertions.assertEquals("assertive", alertCell.getAttribute("aria-live"));
+        Assertions.assertEquals("assertive",
+                alertCell.getAttribute("aria-live"));
         Assertions.assertEquals("3", alertCell.getAttribute("colspan"));
     }
 
     @Test
     public void errorTable() {
         // Note, an error and stacktrace will be logged when the test is
-        // run,
-        // that is intentional
+        // run, that is intentional
         FaultyDataService service = new FaultyDataService();
         BeanTable<DataItem> table = new BeanTable<>(20);
         table.addColumn("Name", DataItem::getName);
@@ -931,7 +939,8 @@ public class BeanTableTest {
         Element alertCell = table.bodyElement.getChild(0).getChild(0);
         Assertions.assertEquals("Failed fetching data", alertCell.getText());
         Assertions.assertEquals("alert", alertCell.getAttribute("role"));
-        Assertions.assertEquals("assertive", alertCell.getAttribute("aria-live"));
+        Assertions.assertEquals("assertive",
+                alertCell.getAttribute("aria-live"));
         Assertions.assertEquals("3", alertCell.getAttribute("colspan"));
     }
 
@@ -1076,10 +1085,11 @@ public class BeanTableTest {
         /*
          * Used to make sure there's at least one reference to the mock session
          * while it's locked. This is used to prevent the session from being
-         * eaten by GC in tests where @BeforeEach creates a session and sets it as
-         * the current instance without keeping any direct reference to it. This
-         * pattern has a chance of leaking memory if the session is not unlocked
-         * in the right way, but it should be acceptable for testing use.
+         * eaten by GC in tests where @BeforeEach creates a session and sets it
+         * as the current instance without keeping any direct reference to it.
+         * This pattern has a chance of leaking memory if the session is not
+         * unlocked in the right way, but it should be acceptable for testing
+         * use.
          */
         private static final ThreadLocal<MockVaadinSession> referenceKeeper = new ThreadLocal<>();
 

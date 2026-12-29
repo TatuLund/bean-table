@@ -1,13 +1,10 @@
 package org.vaadin.tatu;
 
-import java.io.IOException;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebElement;
@@ -16,16 +13,16 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import com.vaadin.flow.component.button.testbench.ButtonElement;
 import com.vaadin.flow.component.checkbox.testbench.CheckboxElement;
-import com.vaadin.flow.component.combobox.testbench.MultiSelectComboBoxElement;
 import com.vaadin.flow.component.contextmenu.testbench.ContextMenuElement;
 import com.vaadin.flow.component.notification.testbench.NotificationElement;
 import com.vaadin.testbench.BrowserTest;
-import com.vaadin.testbench.screenshot.ImageFileUtil;
 
 /**
  * These integration tests cover only a small subset of the BeanTable
  * functionality that cannot be covered by unit tests in BeantTableTest.java.
  */
+@SuppressWarnings("null")
+@Execution(ExecutionMode.SAME_THREAD)
 public class BeanTableIT extends AbstractViewTest {
 
     public BeanTableIT() {
@@ -34,7 +31,7 @@ public class BeanTableIT extends AbstractViewTest {
 
     @BrowserTest
     public void canTabToTheFirsDataCell() {
-        TableElement table = $(TableElement.class).first();
+        TableElement table = $(TableElement.class).get(0);
         Actions actions = new Actions(getDriver());
 
         actions.click(table.getCell(0, 1)).perform();
@@ -63,7 +60,7 @@ public class BeanTableIT extends AbstractViewTest {
 
     @BrowserTest
     public void keyboardNavigationHomeEnd() {
-        TableElement table = $(TableElement.class).first();
+        TableElement table = $(TableElement.class).get(0);
         Actions actions = new Actions(getDriver());
 
         actions.click(table.getCell(1, 1)).perform();
@@ -76,7 +73,7 @@ public class BeanTableIT extends AbstractViewTest {
 
     @BrowserTest
     public void keyboardNavigationRightLeft() {
-        TableElement table = $(TableElement.class).first();
+        TableElement table = $(TableElement.class).get(0);
         Actions actions = new Actions(getDriver());
 
         // Traverse right
@@ -106,7 +103,7 @@ public class BeanTableIT extends AbstractViewTest {
 
     @BrowserTest
     public void keyboardNavigationUpDown() {
-        TableElement table = $(TableElement.class).first();
+        TableElement table = $(TableElement.class).get(0);
         Actions actions = new Actions(getDriver());
 
         // Traverse down
@@ -136,7 +133,7 @@ public class BeanTableIT extends AbstractViewTest {
 
     @BrowserTest
     public void keyboardNavigationPageUpDown() {
-        TableElement table = $(TableElement.class).first();
+        TableElement table = $(TableElement.class).get(0);
         Actions actions = new Actions(getDriver());
 
         actions.click(table.getCell(1, 1)).perform();
@@ -149,7 +146,7 @@ public class BeanTableIT extends AbstractViewTest {
 
     @BrowserTest
     public void pagingButtons() {
-        TableElement table = $(TableElement.class).first();
+        TableElement table = $(TableElement.class).get(0);
 
         table.getFooterElement(3).click();
         waitForPageAndFocus(table, "Page 2 of 6", "Faith");
@@ -166,7 +163,7 @@ public class BeanTableIT extends AbstractViewTest {
 
     @BrowserTest
     public void selectionByMouse() {
-        TableElement table = $(TableElement.class).first();
+        TableElement table = $(TableElement.class).get(0);
         CheckboxElement checkbox = $(CheckboxElement.class).get(1);
         checkbox.setChecked(true);
 
@@ -188,7 +185,7 @@ public class BeanTableIT extends AbstractViewTest {
 
     @BrowserTest
     public void selectionByKeyboard() {
-        TableElement table = $(TableElement.class).first();
+        TableElement table = $(TableElement.class).get(0);
         CheckboxElement checkbox = $(CheckboxElement.class).get(1);
 
         Actions actions = new Actions(getDriver());
@@ -215,9 +212,9 @@ public class BeanTableIT extends AbstractViewTest {
 
     @BrowserTest
     public void menuColumnHideTest() {
-        TableElement table = $(TableElement.class).first();
+        TableElement table = $(TableElement.class).get(0);
         table.getMenuButton().click();
-        ContextMenuElement menu = $(ContextMenuElement.class).first();
+        ContextMenuElement menu = $(ContextMenuElement.class).get(0);
         menu.isOpen();
 
         // Assert that menu has 7 items
@@ -247,7 +244,7 @@ public class BeanTableIT extends AbstractViewTest {
 
         // Un-hide column
         table.getMenuButton().click();
-        menu = $(ContextMenuElement.class).first();
+        menu = $(ContextMenuElement.class).get(0);
         Assertions.assertFalse(menu.getMenuItems().get(2).isChecked());
         menu.getMenuItems().get(2).click();
         for (int i = 0; i < 20; i++) {
@@ -269,7 +266,7 @@ public class BeanTableIT extends AbstractViewTest {
 
     @BrowserTest
     public void itemClick() {
-        TableElement table = $(TableElement.class).first();
+        TableElement table = $(TableElement.class).get(0);
         CheckboxElement checkbox = $(CheckboxElement.class).get(2);
 
         checkbox.setChecked(true);
@@ -291,13 +288,13 @@ public class BeanTableIT extends AbstractViewTest {
         Actions actions = new Actions(getDriver());
 
         // Go to page 3
-        $(ButtonElement.class).first().click();
+        $(ButtonElement.class).get(0).click();
 
         // Reload the page
         getDriver().navigate().refresh();
 
         // Table is still found
-        TableElement table = $(TableElement.class).first();
+        TableElement table = $(TableElement.class).get(0);
 
         // Assert that keyboard navigation works and we are still
         // on page 3

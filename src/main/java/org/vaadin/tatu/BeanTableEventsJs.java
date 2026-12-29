@@ -1,13 +1,15 @@
 package org.vaadin.tatu;
 
-import java.io.Serializable;
+import org.jspecify.annotations.NullMarked;
 
 import com.vaadin.flow.dom.DomEventFilter;
 import com.vaadin.flow.js.JsDefinition;
 import com.vaadin.flow.js.JsExpression;
+import com.vaadin.flow.js.JsSnippets;
 
 @JsDefinition
-interface BeanTableEventsJs extends Serializable {
+@NullMarked
+interface BeanTableEventsJs extends JsSnippets {
 
     @JsExpression("return event.detail == 1;")
     DomEventFilter singleClick();
