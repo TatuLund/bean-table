@@ -1,5 +1,8 @@
 package org.vaadin.tatu;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 import com.vaadin.flow.data.provider.AbstractDataView;
 import com.vaadin.flow.data.provider.DataProvider;
 import com.vaadin.flow.data.provider.IdentifierProvider;
@@ -7,6 +10,7 @@ import com.vaadin.flow.data.provider.Query;
 import com.vaadin.flow.function.SerializableConsumer;
 import com.vaadin.flow.function.SerializableSupplier;
 
+@NullMarked
 public class BeanTableDataView<T> extends AbstractDataView<T> {
 
     private SerializableConsumer<IdentifierProvider<T>> identifierChangedCallback;
@@ -44,8 +48,19 @@ public class BeanTableDataView<T> extends AbstractDataView<T> {
         this.identifierChangedCallback = identifierChangedCallback;
     }
 
+    /**
+     * Gets an item at the requested index.
+     *
+     * @param index
+     *            the item index
+     * @return the item, or {@code null} if the data stream does not contain an
+     *         item at the index
+     * @throws IndexOutOfBoundsException
+     *             if the index or an empty data source makes the requested item
+     *             invalid
+     */
     @Override
-    public T getItem(int index) {
+    public @Nullable T getItem(int index) {
         final int dataSize = dataProviderSupplier.get().size(new Query<>());
         if (dataSize == 0) {
             throw new IndexOutOfBoundsException(
